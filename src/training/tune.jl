@@ -43,7 +43,8 @@ function tune(hybrid_model, data; kwargs...)
 end
 
 function tune(hybrid_model, data, train_cfg::TrainConfig; data_cfg::DataConfig = DataConfig(), kwargs...)
-    kwargs_model = merge(_exclude_keys(to_namedtuple(hybrid_model), (:config,)), hybrid_model.config, to_namedtuple(train_cfg), to_namedtuple(data_cfg), (; kwargs...))
+    input_batchnorm = get(hybrid_model.config, :input_batchnorm, false) || data_cfg.input_batchnorm
+    kwargs_model = merge(_exclude_keys(to_namedtuple(hybrid_model), (:config,)), hybrid_model.config, to_namedtuple(train_cfg), to_namedtuple(data_cfg), (; input_batchnorm), (; kwargs...))
     hm = constructHybridModel(; kwargs_model...)
 
     kwargs_train = merge(to_namedtuple(train_cfg), to_namedtuple(data_cfg), (; kwargs...), (; target_names = hm.targets))

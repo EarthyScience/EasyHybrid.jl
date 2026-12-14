@@ -126,6 +126,9 @@ const RbQ10_PARAMS = (
             model_bn, ka; nepochs = 1, batchsize = 12, plotting = false, show_progress = false,
             input_batchnorm = true, model_name = "test_bn_nowarn"
         )
+        tune_cfg = TrainConfig(nepochs = 1, batchsize = 12, plotting = false, show_progress = false, model_name = "test_bn_tune")
+        @test haskey(tune(model_bn, ka, tune_cfg).st.st_nn.layer_1, :running_mean)
+        @test haskey(tune(model, ka, tune_cfg; data_cfg = EasyHybrid.DataConfig(input_batchnorm = true)).st.st_nn.layer_1, :running_mean)
 
         sdata = split_data(df, model, split_by_id = :id)
         @test !isnothing(sdata)
