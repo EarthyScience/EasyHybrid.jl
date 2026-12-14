@@ -152,6 +152,9 @@ iteration to `Optimization.jl`) otherwise. `solve_kwargs` are forwarded to
 `Optimisers.jl` branch.
 """
 function _train(model, data, train_cfg::TrainConfig, data_cfg::DataConfig, solve_kwargs::NamedTuple)
+    if data_cfg.input_batchnorm && !(model isa HybridModel && get(model.config, :input_batchnorm, false))
+        @warn "`DataConfig(input_batchnorm = true)` only takes effect through `tune`, which rebuilds the model. The model has no input batch normalization; pass `input_batchnorm = true` to `constructHybridModel` instead."
+    end
     return if is_optimisers_rule(train_cfg.opt)
         if !isempty(solve_kwargs)
             @warn "Unknown kwargs ignored on the Optimisers.jl path: $(join(keys(solve_kwargs), ", "))"

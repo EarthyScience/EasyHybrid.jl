@@ -6,6 +6,7 @@ using Statistics
 using DimensionalData
 using ChainRulesCore
 using GPUArraysCore
+using Logging
 
 GPUArraysCore.allowscalar(false)
 
@@ -115,6 +116,16 @@ const RbQ10_PARAMS = (
         @test !isnothing(out)
 
         @test_throws ArgumentError trainshort(df; folds = :folds, val_fold = 1, shuffleobs = true, split_by_id = :id)
+
+        @test_logs (:warn, r"input_batchnorm") match_mode = :any trainshort(ka; input_batchnorm = true, model_name = "test_bn_warn")
+        model_bn = constructHybridModel(
+            predictors, forcing, target, RbQ10,
+            RbQ10_PARAMS, neural_param_names, global_param_names; input_batchnorm = true
+        )
+        @test_logs min_level = Logging.Warn train(
+            model_bn, ka; nepochs = 1, batchsize = 12, plotting = false, show_progress = false,
+            input_batchnorm = true, model_name = "test_bn_nowarn"
+        )
 
         sdata = split_data(df, model, split_by_id = :id)
         @test !isnothing(sdata)
