@@ -56,6 +56,10 @@ $(TYPEDFIELDS)
     """
     sequence_lead_time::Int = 1
 
-    "Whether to apply batch normalization to the model inputs. Default: `false`."
+    """
+    Only used by [`tune`](@ref), which passes it on to `constructHybridModel` when rebuilding
+    the model. `train` does not change the model; pass `input_batchnorm` to `constructHybridModel`
+    instead. Default: `false`.
+    """
     input_batchnorm::Bool = false
 end
